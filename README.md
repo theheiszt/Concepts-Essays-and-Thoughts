@@ -47,6 +47,23 @@ Why? Exchanging the first two coordinates and reversing the signs of the last tw
 
 A three-dimensional picture could show a rotating arrangement of points. The distance tables show exactly what that picture cannot settle. To understand a prediction, include the direction the output head reads and the scores it produces. For larger datasets, [UMAP](https://arxiv.org/abs/1802.03426) or [t-SNE](https://distill.pub/2016/misread-tsne/) can help explore neighbourhoods. Keep the original vectors and check the distances that matter. Refitting a projection separately at every frame can introduce apparent motion of its own.
 
+## When the trained model gets it wrong
+
+I compared the hand-built demonstration with a tiny single-head attention classifier trained from scratch. The classifier sees four tokens, for example `3200 lead 4 steps`, and chooses one numerical class. The demo has 3,200 built into its task. Both face the same arithmetic question. Neither is a pretrained chat model.
+
+| Lead | Arithmetic | Hand-built | Trained | Probability assigned to wrong choice, seed 42 |
+|---|---:|---:|---:|---:|
+| 4 mm | 800 | 800 | 1,600 | 99.22% |
+| 8 mm | 400 | 400 | 200 | 97.90% |
+
+Training covered six step counts and four leads, with these two combinations removed. Every run with seeds 0 through 8 and 42 fit all 22 training cases and made the same two errors. The other leads paired with 3,200 were **2 and 16**. Their correct outputs were **1,600 and 200**. In the seed 42 run, those examples were also the closest training cases in Euclidean distance at the last hidden layer for the respective test prompts.
+
+This pattern suggests a shortcut. Each number has its own embedding, with no built-in numerical order. The loss rewards fitting the training labels. Nothing in those 22 labels uniquely specifies division. Softmax can put almost all probability on the best-scoring class even when it is wrong. Nearest neighbours are evidence of similarity, not a proof of the causal mechanism. Two held-out cases cannot establish a general error rate.
+
+Run [train.py](train.py) with Python 3 and NumPy to regenerate [trace.json](trace.json). Change the seed in default_rng to repeat the other runs. The HTML embeds the seed 42 trace for offline use. Regenerating the JSON alone leaves the HTML unchanged.
+
+For a separate chat model comparison, start your local llama.cpp chat server on port 8080 and run `python local_compare.py` using [this script](local_compare.py). It sends two natural-language questions to localhost and saves the replies to a new local-results.json. Exact match requires just the integer. Review the raw replies for formatting differences. No chat-model results are claimed here.
+
 ## Can another model help retrieve a fact?
 
 The [Plato’s Key research report](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) describes an intervention with a family resemblance to this example. Researchers collected corresponding subject representations from pairs of frozen models. They centred the representations, fitted an orthogonal alignment and a scale using shared examples, and inserted a transformed donor vector at a selected subject position in the recipient. The recipient then continued computing. This changes the input to later layers. Rotating a plot on a monitor changes only the display.
