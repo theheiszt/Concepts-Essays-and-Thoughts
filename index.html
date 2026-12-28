@@ -1,0 +1,41 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Inside one prediction</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4vw;background:#09131b;color:#e6f1f7;font:16px/1.5 system-ui}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.05em;margin:8px 0}p{color:#afc6d5;margin:6px 0 18px}small,b{color:#62e2c2;letter-spacing:.08em}button,select{background:#182e40;color:inherit;border:1px solid #40576a;border-radius:7px;padding:10px;font:inherit;cursor:pointer}button:hover,#play{background:#66e4c4;color:#072421}nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}article{background:#10212f;border:1px solid #304658;border-radius:14px;padding:16px;transition:.35s}article.active{border-color:#62e2c2;box-shadow:0 0 22px #44fad922}article.future{opacity:.57}h3{margin:0 0 8px;font-size:17px}code,output{color:#ffce85}pre{overflow:auto;font-size:14px}i{display:inline-block;width:calc(100% / 6);text-align:center;font:13px/2 monospace;border:1px solid #10212f}label{display:block;font:14px/2 monospace}section{display:flex;gap:6px;flex-wrap:wrap}span{background:#20394c;padding:5px 9px;border-radius:6px}summary{cursor:pointer}progress{width:100%;accent-color:#62e2c2}footer{position:sticky;bottom:0;background:#09131bf5;padding:10px 0} @media(max-width:690px){main{grid-template-columns:1fr}article{padding:12px}}
+</style>
+<small>MODEL LAB &nbsp; / &nbsp; 01</small><h1>Inside one prediction</h1>
+<p>Follow a lead screw calculation through a hand-built, two-layer model. Every value comes from this page. The weights encode two examples by design. This model cannot solve arbitrary arithmetic.</p>
+<nav>Prompt <select id="promptBox" aria-label="Prompt"><option>lead 4 steps</option><option>lead 8 steps</option></select><button id="play">Play</button><button id="step">Step →</button><button id="reset">Reset</button></nav>
+<p>3200 microsteps per revolution · lead in mm per revolution · greedy decoding</p>
+<main id="panels"></main><h2>How the geometry changes</h2><p>Each square measures the distance between two token positions using all six coordinates. Dark means close. Brighter blue means farther apart. Same scale across layers, from 0 to 5. Values rounded to two decimals.</p><main id="geo"></main><footer><small id="status"></small><progress id="bar" max="16"></progress> Output &nbsp; <output id="result"></output></footer>
+<details><summary>Inspect the math and simplifications</summary>
+<p>Vocabulary order is lead, 4, 8, steps, 800, 400, /mm. Coordinates 1 and 2 flag the lead value. Coordinate 3 flags a generated number. Coordinate 4 is position divided by ten. Coordinates 5 and 6 collect information. These meanings are hand-assigned here. Learned dimensions generally lack neat labels.</p>
+<p>Each block uses one scalar attention head. Query = 1. Key = 4 × (x₁ + x₂) + x₄. Value = x₁ − x₂. Apply softmax over keys up to the current position and sum weighted values. Add that sum to x₅. A feed-forward update adds ReLU(x₅) − ReLU(−x₅) to x₆. The second block repeats these operations. Normalization and caching are omitted.</p>
+<p>Logits are −4 for the first four entries, then x₆, −x₆ and 8x₃. The app stops after two generated tokens. Values are rounded for display. The playback order explains dependencies, not elapsed computation time.</p></details>
+<script>
+const $=id=>document.getElementById(id), V=['lead','4','8','steps','800','400','/mm'], E=V.map((_,i)=>[+(i===1),+(i===2),+(i===4||i===5),0,0,0])
+const soft=a=>{let e=a.map(x=>Math.exp(x-Math.max(...a)));return e.map(x=>x/e.reduce((s,t)=>s+t,0))}
+function block(X){
+let weights=X.map((_,i)=>soft(X.slice(0,i+1).map(x=>4*(x[0]+x[1])+x[3])))
+let Y=X.map((x,i)=>{let y=x.slice();y[4]+=weights[i].reduce((s,w,j)=>s+w*(X[j][0]-X[j][1]),0);y[5]+=Math.max(y[4],0)-Math.max(-y[4],0);return y})
+return {Y,weights}}
+function run(){
+let tokens=$('promptBox').value.split(' '),out=[],frames=[]
+for(let cycle=0;cycle<2;cycle++){
+let ids=tokens.map(t=>V.indexOf(t)),X=ids.map((j,i)=>E[j].map((x,k)=>k===3?i/10:x)),A=block(X),B=block(A.Y),x=B.Y.at(-1),z=[-4,-4,-4,-4,x[5],-x[5],8*x[2]],p=soft(z),pick=V[p.indexOf(Math.max(...p))]
+let cells=a=>a.map(n=>'<i style="background:rgba('+(n<0?'238,151,78':'39,180,164')+','+Math.min(.75,Math.abs(n)*.48)+')">'+n.toFixed(2)+'</i>').join('')
+let matrix=M=>M.map((row,i)=>'<label>'+tokens[i]+'</label>'+cells(row)).join('')
+let layer=L=>'<p>Last position attention · token order</p>'+cells(L.weights.at(-1))+'<p>Updated coordinates</p>'+matrix(L.Y)
+let cards=[['App · assemble context','<code>'+tokens.join(' ')+'</code><p>Fixed task format. No retrieval or external tools.</p>'],['Tokenizer · look up IDs','<section>'+tokens.map((t,i)=>'<span>'+t+' → '+ids[i]+'</span>').join('')+'</section><p>One vocabulary entry per space-separated input here.</p>'],['Embedding · add position',matrix(X)],['Block 1 · attention + feed-forward',layer(A)],['Block 2 · attention + feed-forward',layer(B)],['Output head · logits → probabilities',V.map((t,i)=>'<label style="background:linear-gradient(90deg,#27567c '+100*p[i]+'%,transparent 0)">'+t+' &nbsp; '+z[i].toFixed(2)+' → '+(100*p[i]).toFixed(2)+'%</label>').join('')],['Decoder · take highest probability','<code>'+pick+'</code>'],['App · '+(cycle?'stop':'append and loop ↩'),'<code>'+out.join('')+pick+'</code><p>'+(cycle?'Two-token limit reached.':'Send the expanded context back to stage 1.')+'</p>']]
+frames.push({cards,pick,states:[X,A.Y,B.Y],tokens:tokens.slice()});out.push(pick);tokens.push(pick)}
+return frames}
+let pos=0,timer
+function draw(){
+let frames=run(),c=Math.floor(pos/8),j=pos%8
+$('panels').innerHTML=frames[c].cards.map(([name,body],i)=>'<article class="'+(i===j?'active':i>j?'future':'')+'"><h3><b>0'+(i+1)+' → </b>'+name+'</h3>'+(i<=j?body:'Waiting for input')+'</article>').join('')
+let f=frames[c];$('geo').innerHTML=f.states.map((M,k)=>j<k+2?'':'<article><b>'+['INPUT','BLOCK 1','BLOCK 2'][k]+'</b><table style="width:100%;text-align:center;font:13px/2 monospace"><tr><td></td>'+f.tokens.map(t=>'<th>'+t+'</th>').join('')+'</tr>'+M.map((a,i)=>'<tr><th>'+f.tokens[i]+'</th>'+M.map(b=>{let d=Math.hypot(...a.map((v,h)=>v-b[h]));return '<td style="background:rgba(47,142,220,'+Math.min(1,d/5)+')">'+d.toFixed(2)+'</td>'}).join('')+'</tr>').join('')+'</table></article>').join('')||'Available from stage 3.'
+$('bar').value=pos+1;$('status').textContent='PASS '+(c+1)+' / 2  ·  '+frames[c].cards[j][0];$('result').textContent=frames.slice(0,c+(j===7?1:0)).map(f=>f.pick).join('')||'…'}
+function stop(){clearInterval(timer);timer=null;$('play').textContent=pos===15?'Replay':'Play'}
+function next(){pos=(pos+1)%16;draw();if(pos===15)stop()}
+$('play').onclick=()=>{if(timer)return stop();if(pos===15)next();timer=setInterval(next,1700);$('play').textContent='Pause'}
+$('step').onclick=()=>{stop();next();stop()};$('reset').onclick=$('promptBox').onchange=()=>{pos=0;stop();draw()};draw()
+</script></html>
