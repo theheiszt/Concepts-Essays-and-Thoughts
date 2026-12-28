@@ -20,6 +20,12 @@ You can already put digital art associated with an NFT on a screen in your home.
 
 Picture the lighthouse on a shelf by the front door. You come home late, drop your keys in the bowl and catch the beam sweeping across the water. After a while you barely notice it. Then one night the shelf goes dark and the first thing you do is check the plug. That’s a pretty good indication of what the piece is worth to you.
 
+I can imagine that little lighthouse becoming valuable. Say you bought it at a local show while the artist was still experimenting with five frames on a tiny screen. Years later, people recognize that sweep of light in everything they make. Suddenly somebody wants the early piece you’ve had by your front door all this time.
+
+When an artist dies, we know they won’t make another piece. That can matter to collectors, especially if people already want the work. But the artist could have sold the last lighthouse in a signed edition of ten while they were still in their twenties. I’d like to see them get paid for it while they’re here to enjoy it.
+
+With digital art, anyone with the files can make the light go around on another screen. What I’d want DDART to help me show is that the artist issued my copy as number three of those ten, and that I’ve had it since that first show. Whether anybody else cares enough to pay more for it is up to them.
+
 DDART could fall into the same trap if I built it around resale prices. So here’s a design decision I’d make early. Give the artwork the whole screen. Put the edition history behind a button or a QR code on the back. If a friend asks who made it, you can show them the artist, the edition and the record of how it got to you. If nobody ever asks, the light still goes around.
 
 ## What I want to replace
