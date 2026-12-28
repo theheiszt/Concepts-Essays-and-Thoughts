@@ -8,7 +8,10 @@ Choose **lead 4 steps** and press **Play**. Pause at **Scores**, then switch to 
 
 To run it offline, open [index.html](index.html), select **Download raw file**, and open the saved file in a browser.
 
-**Companion essay** · [The Three Laws of Robotics and the missing measurement](three-laws-of-robotics.md)
+**More essays**
+
+- [DDART, a piece of digital art you can hang on the wall](ddart-artwork-you-can-hang.md)
+- [The Three Laws of Robotics and the missing measurement](three-laws-of-robotics.md)
 
 The most revealing part of this experiment is what stays the same. The two prompts produce different answers. Yet every distance in the first pass is identical across the two runs at each corresponding layer. If we only looked at the shape, we would miss the difference that determines the answer.
 
