@@ -10,6 +10,18 @@ That’s the idea behind **DDART — Decentralized Digital Art Render Token**. I
 
 The lighthouse is a design example. The studio software exists today. The connected frame, blockchain verification and audience counter described here are proposals for where I want to take it.
 
+## Would you still want it if you could never sell it?
+
+That’s the question I’d ask before buying an NFT. If the whole sales pitch falls apart the minute you take away the next buyer, what exactly am I paying for?
+
+I want artists to make money. Somebody had to draw that lighthouse, work out how the light hits the water and get the timing right in five frames. I can see myself paying for that work. Where I call bullshit is when somebody takes a picture, puts a number on it and tries to sell me the idea that the number going up is what makes the picture worth owning.
+
+You can already put digital art associated with an NFT on a screen in your home. What bothers me is how easy it is to finish the purchase while the artwork itself is still sitting in a browser tab. I want the artist to have a say in what happens after you close that tab.
+
+Picture the lighthouse on a shelf by the front door. You come home late, drop your keys in the bowl and catch the beam sweeping across the water. After a while you barely notice it. Then one night the shelf goes dark and the first thing you do is check the plug. That’s a pretty good indication of what the piece is worth to you.
+
+DDART could fall into the same trap if I built it around resale prices. So here’s a design decision I’d make early. Give the artwork the whole screen. Put the edition history behind a button or a QR code on the back. If a friend asks who made it, you can show them the artist, the edition and the record of how it got to you. If nobody ever asks, the light still goes around.
+
 ## What I want to replace
 
 A common NFT standard, [ERC-721](https://eips.ethereum.org/EIPS/eip-721), defines how software can identify a token, check which address holds it and transfer it. Its optional metadata extension lets an application look up a description of what the token represents. That leaves room for a wide range of designs, including artwork stored on a blockchain.
@@ -72,4 +84,4 @@ The [project test report](https://github.com/theheiszt/DDART-Decentralized-Digit
 
 The first test I’d run on a finished frame is simple. Disconnect the router, unplug the frame and turn it back on. The lighthouse should begin again at the intended speed. Then reconnect the network and watch the verification status update without the animation missing a beat.
 
-If the collector can enjoy the work today, check its history when they choose and carry it forward when the hardware fails, that’s a piece of digital art I’d want to own.
+The harder test comes a few years later. If the frame breaks and the artwork has no resale value, would somebody still go to the trouble of fixing it? That’s the kind of digital art I want to make.
