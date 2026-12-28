@@ -2,7 +2,13 @@
 
 **An experiment in seeing what changes between a prompt and an answer**
 
-Open [index.html](index.html), select **Download raw file**, and open the saved HTML file in a browser. It runs offline. Choose **lead 4 steps**, press **Play**, then repeat with **lead 8 steps**. Compare the distance tables at the end of each run.
+### [▶ Launch the interactive demo](https://theheiszt.github.io/Concepts-Essays-and-Thoughts/)
+
+Choose **lead 4 steps** and press **Play**. Pause at **Scores**, then switch to **lead 8 steps**. Compare the trained model’s strongest prediction with the arithmetic check.
+
+To run it offline, open [index.html](index.html), select **Download raw file**, and open the saved file in a browser.
+
+**Companion essay** · [The Three Laws of Robotics and the missing measurement](three-laws-of-robotics.md)
 
 The most revealing part of this experiment is what stays the same. The two prompts produce different answers. Yet every distance in the first pass is identical across the two runs at each corresponding layer. If we only looked at the shape, we would miss the difference that determines the answer.
 
